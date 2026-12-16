@@ -1,98 +1,86 @@
-# 🤖 AI Avatar Portfolio
+# Akshat Trivedi — AI Engineer (R&D) & Spatial Vision Portfolio
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Python-3.8+-blue.svg" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/Flask-2.0+-lightgrey.svg" alt="Flask 2.0+"/>
-  <img src="https://img.shields.io/badge/Three.js-r128-green.svg" alt="Three.js"/>
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"/>
+  <img src="https://img.shields.io/badge/React-18-121212?style=flat-square&logo=react&logoColor=FF4500" alt="React 18"/>
+  <img src="https://img.shields.io/badge/Three.js-R3F-121212?style=flat-square&logo=threedotjs&logoColor=EAEAE6" alt="Three.js"/>
+  <img src="https://img.shields.io/badge/Framer%20Motion-9-121212?style=flat-square&logo=framer&logoColor=FF4500" alt="Framer Motion"/>
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-3-121212?style=flat-square&logo=tailwindcss&logoColor=EAEAE6" alt="Tailwind CSS"/>
 </div>
 
-## 🌟 Welcome to the Future of Digital Interaction
+> **Live Portfolio:** [ai-avatar-portfolio-six.vercel.app](https://ai-avatar-portfolio-six.vercel.app/)
 
-Experience the next generation of portfolio presentation with our AI-powered 3D avatar system. This project combines cutting-edge technologies to create an immersive, interactive experience that brings your professional profile to life.
-
-## 🚀 Features
-
-- **Interactive 3D Avatar**: A lifelike 3D character that responds to user interactions
-- **Real-time Animations**: Smooth, natural movements and gestures
-- **Dynamic Conversations**: AI-powered chat interface for engaging interactions
-- **Responsive Design**: Seamless experience across all devices
-- **Modern UI/UX**: Sleek, futuristic interface design
-
-## 🛠️ Tech Stack
-
-- **Backend**: Python, Flask
-- **Frontend**: HTML5, CSS3, JavaScript
-- **3D Rendering**: Three.js
-- **AI Integration**: Custom AI models for natural interaction
-- **Animation System**: Advanced keyframe-based animations
-
-## 🎮 Portfolio
-
-[Akshat's Portfolio](https://ai-avatar-portfolio-six.vercel.app/)
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.8 or higher
-- Node.js (for development)
-- Modern web browser with WebGL support
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/Akshat394/AI-AVATAR-PORTFOLIO.git
-cd AI-AVATAR-PORTFOLIO
-```
-
-2. Set up the Python environment:
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-3. Run the application:
-```bash
-python app.py
-```
-
-4. Open your browser and navigate to `http://localhost:5000`
-
-## 🎨 Customization
-
-The avatar system is highly customizable:
-- Modify animations in `static/avatar.js`
-- Update the 3D model in the `static` directory
-- Customize the UI in `templates/index.html`
-- Adjust AI responses in `portfolio_data.json`
-
-## 🤝 Contributing
-
-We welcome contributions! Please feel free to submit a Pull Request.
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🌟 Future Enhancements
-
-- [ ] Voice interaction capabilities
-- [ ] More advanced AI responses
-- [ ] Additional animation sequences
-- [ ] Multi-language support
-- [ ] Mobile app version
-
-## 📞 Contact
-
-For any queries or suggestions, feel free to reach out:
-- GitHub: [@Akshat394](https://github.com/Akshat394)
-- Email: akshattrivedi394@gmail.com
+A Swiss-Editorial developer portfolio featuring a **rigged 3D Wolf-Fox character** (`avatar.glb`) with real-time skeletal animations, an interactive **AI Twin** with male voice synthesis (TTS) and microphone speech recognition (STT), and a keyboard-first `⌘K` command palette.
 
 ---
 
-<div align="center">
-  <sub>Built with ❤️ by Akshat Trivedi</sub>
-</div> 
+## ✨ Key Features
+
+- **Rigged 3D Wolf-Fox Avatar (`RiggedAvatar3D.jsx`):**
+  - Custom `SkinnedMesh` character rigged with motion-captured clips (`Idle`, `Idle Talking`, `Idle Look Around`, `Celebration`) + a periodic 10-second overhead `Wave` cycle.
+  - Uses `SkeletonUtils.clone()` so the Hero stage and AI Twin Drawer run independent 3D rigs simultaneously without scene reparenting conflicts.
+  - Smooth cursor-tracking yaw and `OrbitControls` interaction.
+- **Interactive AI Twin (`AIAvatarDrawer.jsx`):**
+  - Grounded conversational Q&A covering Flam R&D (3D/4D reconstruction, Gaussian Splatting, neural rendering), flagship projects, experience, and contact info.
+  - **Male Voice TTS (`speechSynthesis`)** synced to `Idle Talking` animations, plus **Microphone STT (`SpeechRecognition`)** for hands-free voice questions.
+- **Awwwards Swiss-Editorial UI:**
+  - `#0A0A0A` obsidian canvas, `#EAEAE6` warm off-white type, `#FF4500` International Orange accents, `Space Grotesk` + `Inter` + `JetBrains Mono`.
+  - Curtain `Preloader`, `ScrollProgressBar`, `Magnetic` CTAs, `ScrambleText` nav links, `NoiseOverlay`, scroll-scrubbed editorial statement band, index-style **Selected Work** accordion, and a `⌘K` **Command Palette**.
+
+---
+
+## 📁 Repository Structure
+
+```text
+├── Portfolio/Akshat_Portfolio/     # Main React + Vite + Three.js frontend (Vercel root)
+│   ├── public/
+│   │   └── avatar.glb              # Rigged 3D Wolf-Fox GLB with skeletal animations
+│   └── src/
+│       ├── components/
+│       │   ├── AIAvatarDrawer.jsx  # 3D Wolf Twin drawer with Voice TTS & Mic STT
+│       │   ├── RiggedAvatar3D.jsx  # AnimationMixer + SkeletonUtils 3D controller
+│       │   ├── Hero.jsx            # Editorial Hero + pose switcher
+│       │   ├── KineticMarquee.jsx  # Scroll-scrubbed statement + R&D focus ledger
+│       │   ├── KineticPrimitives.jsx # ScrollProgressBar, Magnetic, RevealLine, ScrambleText, NoiseOverlay
+│       │   ├── Works.jsx           # Index-style Selected Work accordion + filterable archive
+│       │   ├── Experience.jsx      # Sticky-column Career Ledger
+│       │   ├── About.jsx           # Profile, education, certifications & pillars
+│       │   ├── Tech.jsx            # 4-column Technical Stack
+│       │   ├── CommandPalette.jsx  # ⌘K / Ctrl+K quick navigation
+│       │   ├── Navbar.jsx          # Fixed header with live IST clock
+│       │   ├── Preloader.jsx       # Curtain reveal preloader
+│       │   ├── CustomCursor.jsx    # Magnetic trailing ring cursor
+│       │   ├── Contact.jsx         # Copy-to-clipboard + EmailJS form
+│       │   └── Footer.jsx
+│       ├── data/
+│       │   └── portfolioData.js    # Unified portfolio content
+│       └── utils/
+│           └── aiAssistant.js      # Conversational AI Twin response engine
+├── app.py                          # Optional Flask + Gemini /chat backend
+├── portfolio_data.json             # Legacy Flask backend data
+└── requirements.txt
+```
+
+---
+
+## 🚀 Local Development
+
+```bash
+cd Portfolio/Akshat_Portfolio
+npm install
+npm run dev
+```
+
+To create a production build:
+
+```bash
+cd Portfolio/Akshat_Portfolio
+npm run build
+```
+
+---
+
+## 📬 Contact
+
+- **Email:** [akshattrivedi394@gmail.com](mailto:akshattrivedi394@gmail.com)
+- **GitHub:** [@Akshat394](https://github.com/Akshat394)
+- **LinkedIn:** [linkedin.com/in/akshat-trived1](https://linkedin.com/in/akshat-trived1)
