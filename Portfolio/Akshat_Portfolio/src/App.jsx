@@ -1,38 +1,79 @@
-import { BrowserRouter } from "react-router-dom";
-
-import { About, Contact, Experience, Feedbacks, Hero, Navbar, Tech, Works, StarsCanvas } from "./components";
-import { ComputersCanvas } from "./components/canvas";
+import React, { useEffect, useState } from "react";
+import Preloader from "./components/Preloader";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import Works from "./components/Works";
+import Experience from "./components/Experience";
+import About from "./components/About";
+import Tech from "./components/Tech";
+import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import CommandPalette from "./components/CommandPalette";
+import AIAvatarDrawer from "./components/AIAvatarDrawer";
+import CustomCursor from "./components/CustomCursor";
+import { ScrollProgressBar } from "./components/KineticPrimitives";
+import { PROFILE } from "./data/portfolioData";
 
 const App = () => {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(PROFILE.email);
+    setToast(`Copied ${PROFILE.email} to clipboard`);
+    setTimeout(() => setToast(""), 2400);
+  };
+
   return (
-    <BrowserRouter>
-      <div className='relative z-0 bg-primary'>
-        {/* Hero Section */}
-        <div className='bg-hero-pattern bg-cover bg-no-repeat bg-center'>
-          <Navbar />
-          <Hero />
-        </div>
-        
-        {/* Computer Model Section */}
-        <ComputersCanvas />
-        
-        {/* Content Sections */}
-        <About />
-        <Experience />
-        <Tech />
+    <div className="relative min-h-screen bg-obsidian text-ink">
+      <ScrollProgressBar />
+      <Preloader />
+      <CustomCursor />
+
+      <Navbar
+        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenAI={() => setAiOpen(true)}
+      />
+
+      <main>
+        <Hero onOpenAI={() => setAiOpen(true)} />
         <Works />
-        <Feedbacks />
-        
-        {/* Contact & Footer */}
-        <div className='relative z-0'>
-          <Contact />
-          <StarsCanvas />
-          <Footer/>
+        <Experience />
+        <About />
+        <Tech />
+        <Contact />
+      </main>
+
+      <Footer />
+
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onOpenAI={() => setAiOpen(true)}
+        onCopyEmail={handleCopyEmail}
+      />
+
+      <AIAvatarDrawer isOpen={aiOpen} onClose={() => setAiOpen(false)} />
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-surface border border-accent font-mono text-xs text-accent">
+          {toast}
         </div>
-      </div>
-    </BrowserRouter>
+      )}
+    </div>
   );
-}
+};
 
 export default App;

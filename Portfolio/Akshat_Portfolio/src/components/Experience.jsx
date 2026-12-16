@@ -1,85 +1,67 @@
 import React from "react";
-import {
-  VerticalTimeline,
-  VerticalTimelineElement,
-} from "react-vertical-timeline-component";
-import { motion } from "framer-motion";
-
-import "react-vertical-timeline-component/style.min.css";
-
-import { styles } from "../styles";
-import { experiences } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { textVariant } from "../utils/motion";
-
-const ExperienceCard = ({ experience }) => {
-  return (
-    <VerticalTimelineElement
-      contentStyle={{
-        background: "#1d1836",
-        color: "#fff",
-      }}
-      contentArrowStyle={{ borderRight: "7px solid  #232631" }}
-      date={experience.date}
-      iconStyle={{ background: experience.iconBg }}
-      icon={
-        <div className='flex justify-center items-center w-full h-full'>
-          <img
-            src={experience.icon}
-            alt={experience.company_name}
-            className='w-[90%] h-[90%] object-contain'
-          />
-        </div>
-      }
-    >
-      <div>
-        <h3 className='text-white text-[24px] font-bold'>{experience.title}</h3>
-        <p
-          className='text-secondary text-[16px] font-semibold'
-          style={{ margin: 0 }}
-        >
-          {experience.company_name}
-        </p>
-      </div>
-
-      <ul className='mt-5 list-disc ml-5 space-y-2'>
-        {experience.points.map((point, index) => (
-          <li
-            key={`experience-point-${index}`}
-            className='text-white-100 text-[14px] pl-1 tracking-wider'
-          >
-            {point}
-          </li>
-        ))}
-      </ul>
-    </VerticalTimelineElement>
-  );
-};
+import { EXPERIENCES } from "../data/portfolioData";
 
 const Experience = () => {
   return (
-    <>
-      <motion.div variants={textVariant()}>
-        <p className={`${styles.sectionSubText} text-center`}>
-          What I have done so far
-        </p>
-        <h2 className={`${styles.sectionHeadText} text-center`}>
-          Work Experience.
-        </h2>
-      </motion.div>
+    <section id="experience" className="py-24 px-5 sm:px-8 border-b border-white/[0.08]">
+      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Sticky Left Column */}
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <span className="font-mono text-xs uppercase tracking-widest text-accent">
+              CAREER LEDGER (0{EXPERIENCES.length})
+            </span>
+            <h2 className="mt-3 font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] text-ink uppercase">
+              Experience
+            </h2>
+            <p className="mt-4 text-sm text-muted leading-relaxed max-w-sm">
+              From app-less AR &amp; 3D/4D neural rendering at Flam to RLHF code evaluation and IEEE research leadership.
+            </p>
+          </div>
+        </div>
 
-      <div className='mt-20 flex flex-col'>
-        <VerticalTimeline>
-          {experiences.map((experience, index) => (
-            <ExperienceCard
-              key={`experience-${index}`}
-              experience={experience}
-            />
+        {/* Right Hairline-Ruled Entries */}
+        <div className="lg:col-span-8 divide-y divide-white/[0.1] border-t border-b border-white/[0.1]">
+          {EXPERIENCES.map((exp) => (
+            <div key={exp.id} className="py-9 first:pt-8 last:pb-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-mono text-xs text-accent">{exp.index}</span>
+                  <h3 className="font-display font-bold text-2xl text-ink">
+                    {exp.company}
+                  </h3>
+                </div>
+                <span className="font-mono text-xs uppercase tracking-wider text-muted">
+                  {exp.period}
+                </span>
+              </div>
+
+              <div className="mt-1 pl-8 font-mono text-xs text-ink/80">
+                {exp.role} · <span className="text-muted">{exp.location}</span>
+              </div>
+
+              <p className="mt-4 pl-8 text-sm text-ink/90 leading-relaxed">
+                {exp.summary}
+              </p>
+
+              <ul className="mt-4 pl-8 space-y-2">
+                {exp.highlights.map((item, idx) => (
+                  <li key={idx} className="text-sm text-muted leading-relaxed flex gap-3">
+                    <span className="text-accent font-mono text-xs mt-1">—</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 pl-8 font-mono text-[11px] uppercase tracking-wider text-muted">
+                {exp.stack.join(" · ")}
+              </div>
+            </div>
           ))}
-        </VerticalTimeline>
+        </div>
       </div>
-    </>
+    </section>
   );
 };
 
-export default SectionWrapper(Experience, "work");
+export default Experience;

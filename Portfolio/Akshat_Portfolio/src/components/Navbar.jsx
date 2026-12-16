@@ -1,100 +1,116 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { FiMenu, FiX } from "react-icons/fi";
 
-import { styles } from "../styles";
-import { navLinks } from "../constants";
-import { logo, menu, close } from "../assets";
+const NAV_ITEMS = [
+  { id: "work", label: "WORK" },
+  { id: "experience", label: "EXPERIENCE" },
+  { id: "about", label: "ABOUT" },
+  { id: "contact", label: "CONTACT" },
+];
 
-const Navbar = () => {
-  const [active, setActive] = useState("");
-  const [toggle, setToggle] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const Navbar = ({ onOpenPalette, onOpenAI }) => {
+  const [time, setTime] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      if (scrollTop > 100) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
+    const updateClock = () => {
+      try {
+        const now = new Date().toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        });
+        setTime(now);
+      } catch {
+        setTime("");
       }
     };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
+    updateClock();
+    const id = setInterval(updateClock, 1000);
+    return () => clearInterval(id);
   }, []);
 
   return (
-    <nav
-      className={`${
-        styles.paddingX
-      } w-full flex items-center py-5 fixed top-0 z-20 ${
-        scrolled ? "bg-primary" : "bg-transparent"
-      }`}
-    >
-      <div className='w-full flex justify-between items-center max-w-7xl mx-auto'>
-        <Link
-          to='/'
-          className='flex items-center gap-2'
-          onClick={() => {
-            setActive("");
-            window.scrollTo(0, 0);
-          }}
+    <header className="fixed top-0 inset-x-0 z-40 bg-obsidian/85 backdrop-blur-md border-b border-white/[0.08]">
+      <nav className="max-w-[1400px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Left Brand */}
+        <a
+          href="#top"
+          className="font-display font-bold text-sm tracking-tight text-ink hover:text-accent transition-colors whitespace-nowrap"
+          onClick={() => setMobileOpen(false)}
         >
-          <img src={logo} alt='logo' className='w-9 h-9 object-contain' />
-          <p className='text-white text-[18px] font-bold cursor-pointer flex '>
-            Akshat Trivedi's Portfolio
-          </p>
-        </Link>
+          AKSHAT TRIVEDI<span className="text-accent">®</span>
+        </a>
 
-        <ul className='list-none hidden sm:flex flex-row gap-10'>
-          {navLinks.map((nav) => (
-            <li
-              key={nav.id}
-              className={`${
-                active === nav.title ? "text-white" : "text-secondary"
-              } hover:text-white text-[18px] font-medium cursor-pointer`}
-              onClick={() => setActive(nav.title)}
-            >
-              <a href={`#${nav.id}`}>{nav.title}</a>
-            </li>
-          ))}
-        </ul>
+        {/* Center Live Clock */}
+        <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+          <span>BLR, IN · {time || "--:--:--"} IST</span>
+        </div>
 
-        <div className='sm:hidden flex flex-1 justify-end items-center'>
-          <img
-            src={toggle ? close : menu}
-            alt='menu'
-            className='w-[28px] h-[28px] object-contain'
-            onClick={() => setToggle(!toggle)}
-          />
-
-          <div
-            className={`${
-              !toggle ? "hidden" : "flex"
-            } p-6 black-gradient absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-10 rounded-xl`}
-          >
-            <ul className='list-none flex justify-end items-start flex-1 flex-col gap-4'>
-              {navLinks.map((nav) => (
-                <li
-                  key={nav.id}
-                  className={`font-poppins font-medium cursor-pointer text-[16px] ${
-                    active === nav.title ? "text-white" : "text-secondary"
-                  }`}
-                  onClick={() => {
-                    setToggle(!toggle);
-                    setActive(nav.title);
-                  }}
+        {/* Right Links */}
+        <div className="flex items-center gap-6">
+          <ul className="hidden md:flex items-center gap-6">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="font-mono text-xs tracking-wider text-muted hover:text-ink transition-colors whitespace-nowrap"
                 >
-                  <a href={`#${nav.id}`}>{nav.title}</a>
-                </li>
-              ))}
-            </ul>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenAI}
+              className="font-mono text-xs tracking-wider px-3 py-1.5 border border-accent text-accent hover:bg-accent hover:text-obsidian transition-colors whitespace-nowrap"
+            >
+              AI TWIN
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              className="hidden sm:inline-flex font-mono text-xs tracking-wider px-2.5 py-1.5 border border-white/15 text-muted hover:text-ink hover:border-white/40 transition-colors whitespace-nowrap"
+              title="Command Palette (Cmd+K)"
+            >
+              ⌘K
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((p) => !p)}
+              className="md:hidden p-1.5 text-ink"
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-white/[0.08] bg-obsidian px-5 py-4 flex flex-col gap-3">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={() => setMobileOpen(false)}
+              className="font-mono text-xs tracking-widest text-muted hover:text-ink py-1"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
   );
 };
 
