@@ -1,81 +1,130 @@
-import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const FOCUS_DOMAINS = [
+const PIPELINES = [
   {
+    id: "spatial",
     index: "01",
-    title: "3D / 4D Reconstruction",
-    detail: "Gaussian Splatting, neural rendering & spatial geometry pipelines.",
+    tab: "3DGS & 4D Reconstruction",
+    summary: "App-less spatial capture & neural rendering pipeline explored at Flam R&D.",
+    metric: "60 FPS · WebXR / Native",
+    nodes: [
+      { step: "01", label: "Multi-View Input", sub: "RGB + Pose" },
+      { step: "02", label: "Camera Calibration", sub: "Linear Algebra / SfM" },
+      { step: "03", label: "Gaussian Splatting", sub: "3D / 4D Radiance" },
+      { step: "04", label: "Real-Time Rasterizer", sub: "Mobile & Web" },
+    ],
   },
   {
+    id: "vision",
     index: "02",
-    title: "Low-Latency Vision",
-    detail: "Native C++, OpenCV, JNI/NDK & OpenGL ES 2.0 real-time shaders.",
+    tab: "C++ / OpenGL ES Vision",
+    summary: "Low-latency native Android & cross-platform computer vision architecture.",
+    metric: "<16ms Frame Budget",
+    nodes: [
+      { step: "01", label: "Camera2 Buffer", sub: "YUV_420_888" },
+      { step: "02", label: "JNI / NDK Bridge", sub: "Zero-Copy Ptr" },
+      { step: "03", label: "C++ OpenCV", sub: "Edge & Matrix Ops" },
+      { step: "04", label: "OpenGL ES 2.0", sub: "GPU Fragment Shader" },
+    ],
   },
   {
+    id: "ai",
     index: "03",
-    title: "Applied AI Systems",
-    detail: "Dual-path deepfake detection, RLHF evaluation & production APIs.",
+    tab: "Deepfake & RLHF AI",
+    summary: "Patent-pending dual-path forgery detection & LLM code evaluation.",
+    metric: "-65% Compute Load",
+    nodes: [
+      { step: "01", label: "Video Ingestion", sub: "DFDC / VGG16" },
+      { step: "02", label: "ASCII Preprocess", sub: "-65% Compute" },
+      { step: "03", label: "Dual-Path CNN", sub: "Spatial + Temporal" },
+      { step: "04", label: "AWS Inference", sub: "Docker · Lambda · S3" },
+    ],
   },
 ];
 
-/**
- * Scroll-scrubbed editorial typographic band + 3-column Swiss research ledger.
- * Replaces generic auto-scrolling keyword tickers with scroll-linked motion.
- */
 const KineticMarquee = () => {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
-
-  const xShift = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const [activeId, setActiveId] = useState(PIPELINES[0].id);
+  const current = PIPELINES.find((p) => p.id === activeId) || PIPELINES[0];
 
   return (
-    <section
-      ref={containerRef}
-      className="relative border-b border-white/[0.08] bg-obsidian overflow-hidden"
-    >
-      {/* Scroll-Scrubbed Oversized Display Statement */}
-      <div className="py-10 sm:py-14 border-b border-white/[0.08] overflow-hidden select-none">
-        <motion.div
-          style={{ x: xShift }}
-          className="whitespace-nowrap font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-[-0.04em] uppercase flex items-baseline gap-8"
-        >
-          <span className="text-ink">FROM SILICON TO SPATIAL</span>
-          <span
-            className="text-transparent"
-            style={{ WebkitTextStroke: "1px rgba(234, 234, 230, 0.28)" }}
-          >
-            REAL-TIME RENDERING
-          </span>
-          <span className="text-accent">01 — 03</span>
-          <span className="text-ink">RESEARCH TO PRODUCTION</span>
-        </motion.div>
-      </div>
+    <section className="border-b border-white/[0.08] bg-obsidian py-14 px-5 sm:px-8">
+      <div className="max-w-[1400px] mx-auto">
+        {/* Header + Pipeline Selector Tabs */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+          <div className="flex items-center gap-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+            <span className="font-mono text-xs uppercase tracking-widest text-muted">
+              ARCHITECTURE PIPELINES
+            </span>
+          </div>
 
-      {/* 3-Column Swiss Research Ledger */}
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
-        {FOCUS_DOMAINS.map((item) => (
-          <div
-            key={item.index}
-            className="py-6 md:px-6 first:md:pl-0 last:md:pr-0 group"
+          <div className="flex flex-wrap gap-2">
+            {PIPELINES.map((p) => {
+              const active = p.id === activeId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActiveId(p.id)}
+                  className={`px-3.5 py-1.5 font-mono text-xs border transition-colors ${
+                    active
+                      ? "bg-ink text-obsidian border-ink font-semibold"
+                      : "bg-transparent border-white/15 text-muted hover:text-ink hover:border-white/30"
+                  }`}
+                >
+                  {p.index} / {p.tab}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Active Pipeline Flow */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22 }}
+            className="pt-8"
           >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-accent">{item.index}</span>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted group-hover:text-ink transition-colors">
-                R&amp;D FOCUS
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <p className="text-sm text-muted">{current.summary}</p>
+              <span className="font-mono text-xs text-accent shrink-0">
+                {current.metric}
               </span>
             </div>
-            <h3 className="mt-2 font-display font-semibold text-lg text-ink group-hover:text-accent transition-colors">
-              {item.title}
-            </h3>
-            <p className="mt-1 text-xs text-muted leading-relaxed">
-              {item.detail}
-            </p>
-          </div>
-        ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.08] border border-white/[0.08]">
+              {current.nodes.map((node, idx) => (
+                <motion.div
+                  key={node.step}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: idx * 0.05 }}
+                  className="bg-obsidian p-5 group hover:bg-surface transition-colors"
+                >
+                  <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+                    <span className="text-accent">STAGE {node.step}</span>
+                    {idx < current.nodes.length - 1 && (
+                      <span className="text-white/25 group-hover:text-accent transition-colors">
+                        →
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-3 font-display font-semibold text-base text-ink">
+                    {node.label}
+                  </div>
+                  <div className="mt-1 font-mono text-xs text-muted">
+                    {node.sub}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );
