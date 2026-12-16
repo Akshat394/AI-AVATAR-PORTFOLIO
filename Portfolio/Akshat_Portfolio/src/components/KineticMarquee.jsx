@@ -31,9 +31,9 @@ const PIPELINES = [
   {
     id: "ai",
     index: "03",
-    tab: "Deepfake & RLHF AI",
-    summary: "Patent-pending dual-path forgery detection & LLM code evaluation.",
-    metric: "-65% Compute Load",
+    tab: "Deepfake & BLT-CNN Patents",
+    summary: "Patent-granted dual-path forgery detection & adaptive DNA sequence analysis.",
+    metric: "2 Granted Patents · -65% Compute",
     nodes: [
       { step: "01", label: "Video Ingestion", sub: "DFDC / VGG16" },
       { step: "02", label: "ASCII Preprocess", sub: "-65% Compute" },

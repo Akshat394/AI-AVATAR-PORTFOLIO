@@ -38,12 +38,20 @@ export async function askAkshatAI(query) {
     return `At **Flam** in Bengaluru, I work full-time as an **${flamFt.role}**, focusing on **3D and 4D reconstruction**, **Gaussian Splatting**, **neural rendering**, and spatial intelligence. Before going full-time, I interned with Flam's R&D team building low-latency C++, OpenCV, and OpenGL ES pipelines for app-less AR across Android, iOS, and Web.`;
   }
 
-  if (q.includes("deepfake") || q.includes("patent") || q.includes("65%")) {
-    return `My **Deepfake Detector** is a patent-pending dual-path video forgery detection system. The key breakthrough was a novel ASCII-based preprocessing technique that cut computational load by **65%**. I trained it on DFDC and VGG16 datasets and deployed it with Docker and Flask on AWS EC2, Lambda, and S3.`;
+  if (q.includes("dna") || q.includes("blt") || q.includes("antibiotic") || q.includes("fusion")) {
+    return `My second granted patent is on **Adaptive DNA Sequence Analysis Using Entropy-Driven Byte Latent Transformer (BLT) and CNN Fusion for Clinical Antibiotic Resistance Prediction**. It pairs entropy-driven byte-level patching with convolutional fusion to predict clinical antimicrobial resistance without fixed tokenization bottlenecks.`;
+  }
+
+  if (q.includes("deepfake") || q.includes("65%")) {
+    return `My **Deepfake Detector** is a patent-granted dual-path video forgery detection system. The key breakthrough was a novel ASCII-based preprocessing technique that cut computational load by **65%**. I trained it on DFDC and VGG16 datasets and deployed it with Docker and Flask on AWS EC2, Lambda, and S3.`;
+  }
+
+  if (q.includes("patent")) {
+    return `I hold **two granted patents**: the first for a **Dual-Path Deepfake Video Forgery Detection System** that cuts compute load by 65% using ASCII preprocessing, and the second for **Adaptive DNA Sequence Analysis Using Entropy-Driven Byte Latent Transformer (BLT) and CNN Fusion** for clinical antibiotic resistance prediction.`;
   }
 
   if (q.includes("project") || q.includes("build") || q.includes("work") || q.includes("portfolio")) {
-    return `My flagship systems include **FlamEdge** for real-time Android OpenGL ES vision, the patent-pending **Deepfake Detector** that cut compute load by 65%, **Smart Retail 360** for AI supply-chain digital twins, and **Crisp AI Interviewer** — plus 11 more builds in the archive below.`;
+    return `My flagship systems include **FlamEdge** for real-time Android OpenGL ES vision, my two patent-granted AI systems—the **Deepfake Detector** (-65% compute) and **BLT-CNN DNA Fusion** for clinical antibiotic resistance prediction—alongside **Smart Retail 360** and **Crisp AI Interviewer**.`;
   }
 
   if (q.includes("skill") || q.includes("stack") || q.includes("tech") || q.includes("language") || q.includes("python") || q.includes("c++")) {

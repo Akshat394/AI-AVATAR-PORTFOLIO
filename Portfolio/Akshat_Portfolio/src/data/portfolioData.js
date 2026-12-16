@@ -24,9 +24,9 @@ export const PROFILE = {
   },
   stats: [
     { label: "Current Role", value: "AI Eng (R&D)", detail: "Full-time @ Flam" },
+    { label: "Patents", value: "2 Granted", detail: "Deepfake & BLT-CNN DNA" },
     { label: "Research Focus", value: "3D/4D & 3DGS", detail: "Neural Rendering" },
     { label: "Shipped Systems", value: "16+", detail: "CV, AI, Mobile & Web" },
-    { label: "Compute Cut", value: "-65%", detail: "Patent-pending Deepfake" },
   ],
   socials: [
     { label: "GitHub", url: "https://github.com/Akshat394", handle: "Akshat394" },
@@ -38,6 +38,18 @@ export const PROFILE = {
     { label: "GitHub", url: "https://github.com/Akshat394", metric: "15+ Repos" },
     { label: "LeetCode", url: "https://leetcode.com/u/cannister2k22/", metric: "DSA & Algorithms" },
     { label: "HackerRank", url: "https://www.hackerrank.com/profile/2201640130012_IT", metric: "Problem Solving" },
+  ],
+  patents: [
+    {
+      title: "Dual-Path Deepfake Video Forgery Detection System",
+      status: "Granted",
+      detail: "ASCII-based preprocessing (-65% compute load) with spatial-temporal CNN fusion.",
+    },
+    {
+      title: "Adaptive DNA Sequence Analysis Using Entropy-Driven Byte Latent Transformer (BLT) and CNN Fusion for Clinical Antibiotic Resistance Prediction",
+      status: "Granted",
+      detail: "Hybrid entropy-driven BLT + CNN architecture for clinical AMR prediction.",
+    },
   ],
   certifications: [
     {
@@ -154,7 +166,7 @@ export const EXPERIENCES = [
     summary:
       "Led the IEEE Student Branch, directing applied AI/CV research, embedded hardware builds, and technical mentorship.",
     highlights: [
-      "Architected a patent-pending dual-path Deepfake Detector with an ASCII preprocessing pipeline that reduced compute load by 65%.",
+      "Architected a patent-granted dual-path Deepfake Detector with an ASCII preprocessing pipeline that reduced compute load by 65%.",
       "Engineered an Arduino-based real-time motion detection replica using ultrasonic sensors, servos, and embedded control logic.",
       "Organized hands-on workshops on AI/ML, IoT, and Python scripting while mentoring junior student researchers.",
     ],
@@ -182,20 +194,35 @@ export const FEATURED_PROJECTS = [
     id: "deepfake",
     index: "02",
     title: "Deepfake Detector",
-    subtitle: "Patent-Pending Dual-Path Video Forgery System",
+    subtitle: "Patent-Granted Dual-Path Video Forgery System",
     category: "AI / CV",
-    metrics: ["-65% Compute Load", "Dual-Path CNN", "AWS EC2 + Lambda"],
+    metrics: ["Patent Granted", "-65% Compute Load", "AWS EC2 + Lambda"],
     problem:
       "Frame-by-frame deepfake video inference is computationally expensive and struggles to scale on standard cloud budgets.",
     solution:
-      "Designed a hybrid dual-path detection architecture with a novel ASCII-based preprocessing stage that cut computational load by 65%, trained on DFDC & VGG16 datasets and deployed with Docker, Flask, AWS EC2, Lambda, and S3.",
+      "Designed a patent-granted hybrid dual-path detection architecture with a novel ASCII-based preprocessing stage that cut computational load by 65%, trained on DFDC & VGG16 datasets and deployed with Docker, Flask, AWS EC2, Lambda, and S3.",
     tags: ["Python", "TensorFlow", "OpenCV", "Docker", "AWS", "Flask"],
     github: "https://github.com/Akshat394/DEEPFAKE-DETECTOR",
     accent: "accent-cyan",
   },
   {
-    id: "smart-retail",
+    id: "blt-cnn",
     index: "03",
+    title: "BLT-CNN DNA Fusion",
+    subtitle: "Patent-Granted Clinical Antibiotic Resistance Predictor",
+    category: "AI / CV",
+    metrics: ["Patent Granted", "Entropy-Driven BLT", "CNN Fusion"],
+    problem:
+      "Fixed-tokenization genomic models struggle with variable-information regions in raw DNA sequences when predicting clinical antibiotic resistance.",
+    solution:
+      "Co-invented an adaptive DNA sequence analysis architecture fusing an Entropy-Driven Byte Latent Transformer (BLT) with Convolutional Neural Networks (CNN) to dynamically allocate compute and accurately predict clinical antimicrobial resistance.",
+    tags: ["Python", "PyTorch", "Byte Latent Transformer", "CNN", "Bioinformatics"],
+    github: "https://github.com/Akshat394",
+    accent: "accent",
+  },
+  {
+    id: "smart-retail",
+    index: "04",
     title: "Smart Retail 360",
     subtitle: "AI Supply Chain & Digital Twin Orchestration",
     category: "Full-Stack",
@@ -210,7 +237,7 @@ export const FEATURED_PROJECTS = [
   },
   {
     id: "crisp",
-    index: "04",
+    index: "05",
     title: "Crisp AI Interviewer",
     subtitle: "Real-Time Adaptive Technical Interview Platform",
     category: "Full-Stack",

@@ -63,7 +63,7 @@
       "name": "Deepfake Detection & Recognition System",
       "duration": "Oct 2023 – Feb 2024",
       "technologies": ["Python", "TensorFlow", "AWS", "Flask", "Jupyter", "Docker", "DFDC Dataset", "VGG16 Datasets"],
-      "description": "I developed an innovative hybrid Deepfake detection system that's currently patent-pending. What makes it special is a novel ASCII-based preprocessing technique that reduced computational load by an impressive 65%. I trained the model on extensive datasets from Kaggle, DFDC, and VGG16, then deployed it using Flask on AWS EC2 with Docker. The system uses Lambda for scalable inference and S3 for video data management. I've documented everything in Jupyter notebooks to ensure reproducibility and clarity."
+      "description": "I developed an innovative hybrid Deepfake detection system that has been granted a patent. What makes it special is a novel ASCII-based preprocessing technique that reduced computational load by an impressive 65%. I trained the model on extensive datasets from Kaggle, DFDC, and VGG16, then deployed it using Flask on AWS EC2 with Docker. The system uses Lambda for scalable inference and S3 for video data management. I've documented everything in Jupyter notebooks to ensure reproducibility and clarity."
     },
     {
       "name": "FairPlay - An Anti-Doping Education App",

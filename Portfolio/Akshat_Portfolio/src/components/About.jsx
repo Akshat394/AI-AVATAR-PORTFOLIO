@@ -52,6 +52,22 @@ const About = () => {
             </div>
 
             <div>
+              <div className="font-mono text-[11px] uppercase tracking-widest text-accent mb-2">
+                Granted Patents (0{PROFILE.patents.length})
+              </div>
+              <ul className="space-y-2.5">
+                {PROFILE.patents.map((p) => (
+                  <li key={p.title} className="text-xs leading-relaxed">
+                    <div className="text-ink font-medium">{p.title}</div>
+                    <div className="font-mono text-[11px] text-muted mt-0.5">
+                      <span className="text-accent uppercase">{p.status}</span> · {p.detail}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
               <div className="font-mono text-[11px] uppercase tracking-widest text-muted mb-2">
                 Certifications
               </div>
