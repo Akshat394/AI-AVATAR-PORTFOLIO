@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 
 /**
- * 1px International Orange scroll-progress bar pinned to the top of the viewport.
+ * 2px International Orange scroll-progress bar pinned to the top of the viewport.
  */
 export const ScrollProgressBar = () => {
   const { scrollYProgress } = useScroll();
@@ -63,4 +63,56 @@ export const RevealLine = ({ children, delay = 0, className = "" }) => (
       {children}
     </motion.span>
   </span>
+);
+
+/**
+ * Monospace glyph-scramble effect on hover — signature Awwwards dev micro-interaction.
+ */
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_#";
+
+export const ScrambleText = ({ text, className = "" }) => {
+  const [display, setDisplay] = useState(text);
+  const frameRef = useRef(null);
+
+  const triggerScramble = () => {
+    if (frameRef.current) clearInterval(frameRef.current);
+    let iteration = 0;
+
+    frameRef.current = setInterval(() => {
+      setDisplay(
+        text
+          .split("")
+          .map((char, idx) => {
+            if (char === " ") return " ";
+            if (idx < iteration) return text[idx];
+            return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          })
+          .join("")
+      );
+      iteration += 0.55;
+      if (iteration >= text.length) {
+        clearInterval(frameRef.current);
+        setDisplay(text);
+      }
+    }, 24);
+  };
+
+  return (
+    <span onMouseEnter={triggerScramble} className={className}>
+      {display}
+    </span>
+  );
+};
+
+/**
+ * Tactile film-grain overlay for Swiss-Editorial depth.
+ */
+export const NoiseOverlay = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none fixed inset-0 z-[55] opacity-[0.03]"
+    style={{
+      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+    }}
+  />
 );

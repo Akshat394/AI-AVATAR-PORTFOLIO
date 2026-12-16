@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { EXPERIENCES } from "../data/portfolioData";
 
 const Experience = () => {
@@ -22,8 +23,15 @@ const Experience = () => {
 
         {/* Right Hairline-Ruled Entries */}
         <div className="lg:col-span-8 divide-y divide-white/[0.1] border-t border-b border-white/[0.1]">
-          {EXPERIENCES.map((exp) => (
-            <div key={exp.id} className="py-9 first:pt-8 last:pb-8">
+          {EXPERIENCES.map((exp, idx) => (
+            <motion.div
+              key={exp.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="py-9 first:pt-8 last:pb-8"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-4">
                   <span className="font-mono text-xs text-accent">{exp.index}</span>
@@ -56,7 +64,7 @@ const Experience = () => {
               <div className="mt-5 pl-8 font-mono text-[11px] uppercase tracking-wider text-muted">
                 {exp.stack.join(" · ")}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

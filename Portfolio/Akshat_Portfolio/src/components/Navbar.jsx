@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
+import { ScrambleText } from "./KineticPrimitives";
 
 const NAV_ITEMS = [
   { id: "work", label: "WORK" },
@@ -59,7 +60,7 @@ const Navbar = ({ onOpenPalette, onOpenAI }) => {
                   href={`#${item.id}`}
                   className="font-mono text-xs tracking-wider text-muted hover:text-ink transition-colors whitespace-nowrap"
                 >
-                  {item.label}
+                  <ScrambleText text={item.label} />
                 </a>
               </li>
             ))}

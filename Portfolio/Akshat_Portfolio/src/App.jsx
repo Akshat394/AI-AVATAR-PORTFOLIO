@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Preloader from "./components/Preloader";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import KineticMarquee from "./components/KineticMarquee";
 import Works from "./components/Works";
 import Experience from "./components/Experience";
 import About from "./components/About";
@@ -11,7 +12,7 @@ import Footer from "./components/Footer";
 import CommandPalette from "./components/CommandPalette";
 import AIAvatarDrawer from "./components/AIAvatarDrawer";
 import CustomCursor from "./components/CustomCursor";
-import { ScrollProgressBar } from "./components/KineticPrimitives";
+import { NoiseOverlay, ScrollProgressBar } from "./components/KineticPrimitives";
 import { PROFILE } from "./data/portfolioData";
 
 const App = () => {
@@ -38,6 +39,7 @@ const App = () => {
 
   return (
     <div className="relative min-h-screen bg-obsidian text-ink">
+      <NoiseOverlay />
       <ScrollProgressBar />
       <Preloader />
       <CustomCursor />
@@ -49,6 +51,7 @@ const App = () => {
 
       <main>
         <Hero onOpenAI={() => setAiOpen(true)} />
+        <KineticMarquee />
         <Works />
         <Experience />
         <About />

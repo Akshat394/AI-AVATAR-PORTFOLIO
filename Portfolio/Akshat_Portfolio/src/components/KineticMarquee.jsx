@@ -18,19 +18,19 @@ const ROW_TWO = [
   "AWS · GCP · AZURE",
 ];
 
-const MarqueeTrack = ({ items, reverse = false, accentClass = "text-accent" }) => (
+const MarqueeTrack = ({ items, reverse = false }) => (
   <div className="flex overflow-hidden select-none group">
     <div
-      className={`flex shrink-0 items-center gap-8 py-3 ${
+      className={`flex shrink-0 items-center gap-8 py-3.5 ${
         reverse ? "animate-marquee-reverse" : "animate-marquee"
       } group-hover:[animation-play-state:paused]`}
     >
       {[...items, ...items, ...items].map((label, idx) => (
         <div key={idx} className="flex items-center gap-8 shrink-0">
-          <span className="font-display font-bold text-sm sm:text-base tracking-wider text-ink/80 hover:text-ink transition-colors">
+          <span className="font-display font-bold text-xs sm:text-sm tracking-[0.18em] text-ink/75 hover:text-ink transition-colors">
             {label}
           </span>
-          <span className={`font-mono text-xs ${accentClass}`}>✦</span>
+          <span className="font-mono text-xs text-accent">✦</span>
         </div>
       ))}
     </div>
@@ -39,14 +39,13 @@ const MarqueeTrack = ({ items, reverse = false, accentClass = "text-accent" }) =
 
 const KineticMarquee = () => {
   return (
-    <div className="relative border-b border-white/[0.06] bg-surface/40 overflow-hidden">
-      {/* Edge fade masks */}
+    <div className="relative border-b border-white/[0.08] bg-obsidian overflow-hidden">
       <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-obsidian to-transparent z-10" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-obsidian to-transparent z-10" />
 
-      <MarqueeTrack items={ROW_ONE} accentClass="text-accent-cyan" />
-      <div className="border-t border-white/[0.05]">
-        <MarqueeTrack items={ROW_TWO} reverse accentClass="text-accent-warm" />
+      <MarqueeTrack items={ROW_ONE} />
+      <div className="border-t border-white/[0.06]">
+        <MarqueeTrack items={ROW_TWO} reverse />
       </div>
     </div>
   );

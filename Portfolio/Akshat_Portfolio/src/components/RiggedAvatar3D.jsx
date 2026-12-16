@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
+import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 
 /**
@@ -11,6 +12,9 @@ import * as THREE from "three";
  * - 'Celebration'
  * - 'Wave': Periodically raises hand overhead (using 'Celebration') for 2.6s every 10s,
  *   then relaxes smoothly into 'Idle' for the remaining 7.4s.
+ *
+ * Uses SkeletonUtils.clone() so multiple canvases (Hero + AI Twin Drawer) each get
+ * an independent SkinnedMesh instance without reparenting/stealing the cached scene.
  */
 const WolfRiggedModel = ({
   clip = "Wave",
@@ -21,14 +25,17 @@ const WolfRiggedModel = ({
 }) => {
   const groupRef = useRef();
   const { scene, animations } = useGLTF("/avatar.glb");
+
+  // Independent skeleton clone per mounted RiggedAvatar3D instance
+  const clonedScene = useMemo(() => cloneSkeleton(scene), [scene]);
   const { actions, names } = useAnimations(animations, groupRef);
   const mouse = useRef({ x: 0, y: 0 });
   const prevAction = useRef(null);
   const [waveActive, setWaveActive] = useState(true);
 
   const rightForeArm = useMemo(
-    () => scene.getObjectByName("mixamorigRightForeArm"),
-    [scene]
+    () => clonedScene.getObjectByName("mixamorigRightForeArm"),
+    [clonedScene]
   );
 
   useEffect(() => {
@@ -104,7 +111,7 @@ const WolfRiggedModel = ({
 
   return (
     <group ref={groupRef} position={[0, positionY, 0]} scale={scale}>
-      <primitive object={scene} />
+      <primitive object={clonedScene} />
     </group>
   );
 };
