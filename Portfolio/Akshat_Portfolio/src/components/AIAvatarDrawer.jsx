@@ -45,9 +45,9 @@ const pickBestMaleEnglishVoice = (voices) => {
     if (match) return { voice: match, isConfirmedMale: true };
   }
 
-  // Exclude known female voices on iOS/Android/Windows
+  // Exclude known female voices on iOS/Android/Windows (including Google US English)
   const femaleRx =
-    /samantha|karen|victoria|moira|tessa|fiona|nicky|martha|catherine|kathy|susan|zira|hazel|jenny|aria|clara|libby|sonia|female|en-us-x-sfg|en-us-x-tpf|en-us-x-tpd|en-gb-x-gba|en-gb-x-gbb|en-gb-x-gbc/i;
+    /google us english|google uk english female|samantha|karen|victoria|moira|tessa|fiona|nicky|martha|catherine|kathy|susan|zira|hazel|jenny|aria|clara|libby|sonia|zoe|ava|allison|siri|female|en-us-x-sfg|en-us-x-tpf|en-us-x-tpd|en-gb-x-gba|en-gb-x-gbb|en-gb-x-gbc/i;
   const nonFemale = pool.find(
     (v) => !femaleRx.test(v.name) && !femaleRx.test(v.voiceURI || "")
   );
@@ -129,15 +129,16 @@ const AIAvatarDrawer = ({ isOpen, onClose }) => {
     }
 
     const utterance = new SpeechSynthesisUtterance(clean);
-    const picked =
-      voiceRef.current?.voice
-        ? voiceRef.current
-        : pickBestMaleEnglishVoice(window.speechSynthesis.getVoices());
+    // Always query live voices so late-loaded mobile/network male voices aren't missed
+    const liveVoices = window.speechSynthesis.getVoices();
+    const picked = pickBestMaleEnglishVoice(liveVoices);
 
-    if (picked.voice) utterance.voice = picked.voice;
-    utterance.rate = 1.03;
-    // If mobile only exposes a generic/female voice, pitch down so it stays masculine
-    utterance.pitch = picked.isConfirmedMale ? 0.92 : 0.72;
+    if (picked.voice) {
+      utterance.voice = picked.voice;
+      utterance.lang = picked.voice.lang || "en-US";
+    }
+    utterance.rate = 1.02;
+    utterance.pitch = picked.isConfirmedMale ? 0.9 : 0.65;
 
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => {
