@@ -41,6 +41,19 @@ const PIPELINES = [
       { step: "04", label: "AWS Inference", sub: "Docker · Lambda · S3" },
     ],
   },
+  {
+    id: "jobpilot",
+    index: "04",
+    tab: "JobPilot Autonomous",
+    summary: "Fact-verified job discovery, BM25 ranking, Playwright PDF & 9-point ATS linting.",
+    metric: "9-Pt ATS Linter · Zero Hallucination",
+    nodes: [
+      { step: "01", label: "ATS Ingestion", sub: "Greenhouse · Lever · Ashby" },
+      { step: "02", label: "BM25 & Policies", sub: "SQLite Dedupe + Rank" },
+      { step: "03", label: "Fact-Only Tailor", sub: "Gemini / Groq Fallback" },
+      { step: "04", label: "Render & Apply", sub: "Playwright PDF + 9-Pt Lint" },
+    ],
+  },
 ];
 
 const KineticMarquee = () => {

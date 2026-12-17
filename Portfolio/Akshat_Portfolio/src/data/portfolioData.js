@@ -221,8 +221,23 @@ export const FEATURED_PROJECTS = [
     accent: "accent",
   },
   {
-    id: "smart-retail",
+    id: "jobpilot",
     index: "04",
+    title: "JobPilot",
+    subtitle: "Autonomous Job Discovery, Fact-Verified Tailoring & 9-Point ATS Linter",
+    category: "AI / CV",
+    metrics: ["Greenhouse / Lever / Ashby", "BM25 + LLM Tailor", "9-Pt ATS Linter"],
+    problem:
+      "Manual job hunting wastes hours tailoring resumes per JD, while naive AI resume tools hallucinate unverified metrics and break ATS PDF parsing.",
+    solution:
+      "Built an end-to-end Python/SQLite pipeline that ingests public ATS boards, ranks matches via BM25/TF-IDF & policy filters, tailors bullets strictly from verified fact files, renders single-page PDFs via Playwright with a 9-point ATS linter, and automates or assists applications via GitHub Actions.",
+    tags: ["Python", "Playwright", "SQLite", "BM25 / TF-IDF", "Gemini / Groq", "GitHub Actions"],
+    github: "https://github.com/Akshat394",
+    accent: "accent",
+  },
+  {
+    id: "smart-retail",
+    index: "05",
     title: "Smart Retail 360",
     subtitle: "AI Supply Chain & Digital Twin Orchestration",
     category: "Full-Stack",
@@ -237,7 +252,7 @@ export const FEATURED_PROJECTS = [
   },
   {
     id: "crisp",
-    index: "05",
+    index: "06",
     title: "Crisp AI Interviewer",
     subtitle: "Real-Time Adaptive Technical Interview Platform",
     category: "Full-Stack",

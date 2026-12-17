@@ -11,7 +11,14 @@ import {
 } from "react-icons/fi";
 import { FEATURED_PROJECTS, PROFILE } from "../data/portfolioData";
 
-const CommandPalette = ({ isOpen, onClose, onOpenAI, onCopyEmail }) => {
+const CommandPalette = ({
+  isOpen,
+  onClose,
+  onOpenAI,
+  onOpenTerminal,
+  onOpenBrief,
+  onCopyEmail,
+}) => {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -19,12 +26,32 @@ const CommandPalette = ({ isOpen, onClose, onOpenAI, onCopyEmail }) => {
     () => [
       {
         group: "Actions",
-        label: "Launch 3D AI Avatar Assistant",
+        label: "Launch 3D AI Wolf Twin (Voice + STT)",
         hint: "Interactive Q&A",
         icon: FiCpu,
         action: () => {
           onClose();
           onOpenAI();
+        },
+      },
+      {
+        group: "Actions",
+        label: "Open Developer CLI Terminal",
+        hint: ">_ Shell",
+        icon: FiTerminal,
+        action: () => {
+          onClose();
+          onOpenTerminal?.();
+        },
+      },
+      {
+        group: "Actions",
+        label: "Open 30-Second Recruiter Brief",
+        hint: "TL;DR",
+        icon: FiCopy,
+        action: () => {
+          onClose();
+          onOpenBrief?.();
         },
       },
       {
@@ -98,7 +125,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenAI, onCopyEmail }) => {
         },
       })),
     ],
-    [onClose, onCopyEmail, onOpenAI]
+    [onClose, onCopyEmail, onOpenAI, onOpenTerminal, onOpenBrief]
   );
 
   const filtered = useMemo(() => {

@@ -38,6 +38,10 @@ export async function askAkshatAI(query) {
     return `At **Flam** in Bengaluru, I work full-time as an **${flamFt.role}**, focusing on **3D and 4D reconstruction**, **Gaussian Splatting**, **neural rendering**, and spatial intelligence. Before going full-time, I interned with Flam's R&D team building low-latency C++, OpenCV, and OpenGL ES pipelines for app-less AR across Android, iOS, and Web.`;
   }
 
+  if (q.includes("jobpilot") || q.includes("ats") || q.includes("job") || q.includes("tailor")) {
+    return `**JobPilot** is an autonomous job discovery and application engine I built in Python. It pulls postings from Greenhouse, Lever, and Ashby into SQLite, ranks matches with BM25 and policy filters, tailors bullets strictly from verified fact files using Gemini or Groq, renders single-page PDFs with Playwright, and validates them with a 9-point ATS linter before applying or emailing an assist packet.`;
+  }
+
   if (q.includes("dna") || q.includes("blt") || q.includes("antibiotic") || q.includes("fusion")) {
     return `My second granted patent is on **Adaptive DNA Sequence Analysis Using Entropy-Driven Byte Latent Transformer (BLT) and CNN Fusion for Clinical Antibiotic Resistance Prediction**. It pairs entropy-driven byte-level patching with convolutional fusion to predict clinical antimicrobial resistance without fixed tokenization bottlenecks.`;
   }

@@ -11,6 +11,8 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import CommandPalette from "./components/CommandPalette";
 import AIAvatarDrawer from "./components/AIAvatarDrawer";
+import TerminalModal from "./components/TerminalModal";
+import RecruiterBriefModal from "./components/RecruiterBriefModal";
 import CustomCursor from "./components/CustomCursor";
 import { NoiseOverlay, ScrollProgressBar } from "./components/KineticPrimitives";
 import { PROFILE } from "./data/portfolioData";
@@ -18,6 +20,8 @@ import { PROFILE } from "./data/portfolioData";
 const App = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -47,6 +51,8 @@ const App = () => {
       <Navbar
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenAI={() => setAiOpen(true)}
+        onOpenTerminal={() => setTerminalOpen(true)}
+        onOpenBrief={() => setBriefOpen(true)}
       />
 
       <main>
@@ -65,10 +71,14 @@ const App = () => {
         isOpen={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onOpenAI={() => setAiOpen(true)}
+        onOpenTerminal={() => setTerminalOpen(true)}
+        onOpenBrief={() => setBriefOpen(true)}
         onCopyEmail={handleCopyEmail}
       />
 
       <AIAvatarDrawer isOpen={aiOpen} onClose={() => setAiOpen(false)} />
+      <TerminalModal isOpen={terminalOpen} onClose={() => setTerminalOpen(false)} />
+      <RecruiterBriefModal isOpen={briefOpen} onClose={() => setBriefOpen(false)} />
 
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-surface border border-accent font-mono text-xs text-accent">
