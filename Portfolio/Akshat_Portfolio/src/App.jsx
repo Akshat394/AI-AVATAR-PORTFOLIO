@@ -3,6 +3,7 @@ import Preloader from "./components/Preloader";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import KineticMarquee from "./components/KineticMarquee";
+import FourDLab from "./components/FourDLab";
 import Works from "./components/Works";
 import Experience from "./components/Experience";
 import About from "./components/About";
@@ -58,6 +59,7 @@ const App = () => {
       <main>
         <Hero onOpenAI={() => setAiOpen(true)} />
         <KineticMarquee />
+        <FourDLab />
         <Works />
         <Experience />
         <About />

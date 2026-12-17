@@ -66,6 +66,16 @@ const CommandPalette = ({
       },
       {
         group: "Navigation",
+        label: "Go to 4D Spatio-Temporal Lab",
+        hint: "#lab-4d",
+        icon: FiArrowRight,
+        action: () => {
+          onClose();
+          document.getElementById("lab-4d")?.scrollIntoView({ behavior: "smooth" });
+        },
+      },
+      {
+        group: "Navigation",
         label: "Go to About & Engineering DNA",
         hint: "#about",
         icon: FiArrowRight,
