@@ -116,3 +116,31 @@ export const NoiseOverlay = () => (
     }}
   />
 );
+
+/**
+ * Animated numeric counter that smoothly counts up when visible.
+ */
+export const CountUpText = ({ target, suffix = "", duration = 900 }) => {
+  const [val, setVal] = React.useState(0);
+
+  React.useEffect(() => {
+    let start = null;
+    let raf;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const pct = Math.min(1, (ts - start) / duration);
+      const eased = 1 - Math.pow(1 - pct, 3);
+      setVal(Math.round(eased * target));
+      if (pct < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+
+  return (
+    <>
+      {val}
+      {suffix}
+    </>
+  );
+};

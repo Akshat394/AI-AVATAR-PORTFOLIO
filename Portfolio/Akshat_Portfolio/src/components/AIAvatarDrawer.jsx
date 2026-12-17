@@ -28,31 +28,32 @@ const formatForNaturalSpeech = (text) => {
 };
 
 const pickBestMaleEnglishVoice = (voices) => {
-  if (!voices || !voices.length) return null;
+  if (!voices || !voices.length) return { voice: null, isConfirmedMale: false };
   const en = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-  if (!en.length) return voices[0];
+  const pool = en.length ? en : voices;
 
+  // Confirmed male voices across Desktop, iOS Safari, and Android Chrome TTS
   const malePriority = [
     /google uk english male/i,
-    /microsoft guy/i,
-    /microsoft ryan/i,
-    /microsoft christopher/i,
-    /microsoft eric/i,
-    /microsoft david/i,
-    /daniel/i,
-    /alex/i,
-    /rishi/i,
-    /aaron/i,
-    /arthur/i,
-    /fred/i,
-    /oliver/i,
+    /en-gb-x-gbd|en-gb-x-rjs|en-us-x-iom|en-us-x-iol|en-in-x-ene|en-au-x-aud/i,
+    /microsoft guy|microsoft ryan|microsoft christopher|microsoft eric|microsoft david|microsoft mark/i,
+    /\b(daniel|arthur|aaron|oliver|gordon|alex|rishi|fred|ralph|bruce|albert)\b/i,
     /\bmale\b/i,
   ];
   for (const rx of malePriority) {
-    const match = en.find((v) => rx.test(v.name));
-    if (match) return match;
+    const match = pool.find((v) => rx.test(v.name) || rx.test(v.voiceURI || ""));
+    if (match) return { voice: match, isConfirmedMale: true };
   }
-  return en.find((v) => !/samantha|karen|victoria|moira|tessa|fiona|female/i.test(v.name)) || en[0];
+
+  // Exclude known female voices on iOS/Android/Windows
+  const femaleRx =
+    /samantha|karen|victoria|moira|tessa|fiona|nicky|martha|catherine|kathy|susan|zira|hazel|jenny|aria|clara|libby|sonia|female|en-us-x-sfg|en-us-x-tpf|en-us-x-tpd|en-gb-x-gba|en-gb-x-gbb|en-gb-x-gbc/i;
+  const nonFemale = pool.find(
+    (v) => !femaleRx.test(v.name) && !femaleRx.test(v.voiceURI || "")
+  );
+  if (nonFemale) return { voice: nonFemale, isConfirmedMale: false };
+
+  return { voice: pool[0], isConfirmedMale: false };
 };
 
 const AIAvatarDrawer = ({ isOpen, onClose }) => {
@@ -128,12 +129,15 @@ const AIAvatarDrawer = ({ isOpen, onClose }) => {
     }
 
     const utterance = new SpeechSynthesisUtterance(clean);
-    const preferred =
-      voiceRef.current || pickBestMaleEnglishVoice(window.speechSynthesis.getVoices());
+    const picked =
+      voiceRef.current?.voice
+        ? voiceRef.current
+        : pickBestMaleEnglishVoice(window.speechSynthesis.getVoices());
 
-    if (preferred) utterance.voice = preferred;
-    utterance.rate = 1.04;
-    utterance.pitch = 0.88;
+    if (picked.voice) utterance.voice = picked.voice;
+    utterance.rate = 1.03;
+    // If mobile only exposes a generic/female voice, pitch down so it stays masculine
+    utterance.pitch = picked.isConfirmedMale ? 0.92 : 0.72;
 
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => {

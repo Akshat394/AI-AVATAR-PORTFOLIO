@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { TECH_STACK } from "../data/portfolioData";
 
 const Tech = () => {
@@ -15,19 +16,29 @@ const Tech = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {TECH_STACK.map((group) => (
-            <div key={group.category} className="border-t border-white/15 pt-4">
+          {TECH_STACK.map((group, idx) => (
+            <motion.div
+              key={group.category}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.45, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
+              className="border-t border-white/15 pt-4 hover:border-accent transition-colors"
+            >
               <h3 className="font-mono text-xs uppercase tracking-widest text-accent mb-4">
                 {group.category}
               </h3>
               <ul className="space-y-1.5">
                 {group.items.map((item) => (
-                  <li key={item} className="text-sm text-ink/85 hover:text-ink transition-colors">
+                  <li
+                    key={item}
+                    className="text-sm text-ink/85 hover:text-accent hover:translate-x-1 transition-all duration-200"
+                  >
                     {item}
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import { PILLARS, PROFILE } from "../data/portfolioData";
 import githubAvatar from "../assets/github dp.jpg";
@@ -105,11 +106,18 @@ const About = () => {
 
         {/* Right Capabilities & Disciplines */}
         <div className="lg:col-span-7 divide-y divide-white/[0.1] border-t border-b border-white/[0.1]">
-          {PILLARS.map((pillar) => (
-            <div key={pillar.id} className="py-7">
+          {PILLARS.map((pillar, idx) => (
+            <motion.div
+              key={pillar.id}
+              initial={{ opacity: 0, x: 14 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="py-7 group hover:pl-3 transition-all duration-300"
+            >
               <div className="flex items-baseline gap-4">
                 <span className="font-mono text-xs text-accent">{pillar.id}</span>
-                <h3 className="font-display font-bold text-2xl text-ink">
+                <h3 className="font-display font-bold text-2xl text-ink group-hover:text-accent transition-colors">
                   {pillar.title}
                 </h3>
               </div>
@@ -119,7 +127,7 @@ const About = () => {
               <div className="mt-3 pl-8 font-mono text-[11px] uppercase tracking-wider text-ink/70">
                 {pillar.tags.join(" · ")}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

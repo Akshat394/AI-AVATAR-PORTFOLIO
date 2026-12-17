@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { FiArrowDownRight } from "react-icons/fi";
 import { PROFILE } from "../data/portfolioData";
 import RiggedAvatar3D from "./RiggedAvatar3D";
-import { Magnetic, RevealLine } from "./KineticPrimitives";
+import { CountUpText, Magnetic, RevealLine } from "./KineticPrimitives";
 
 const CLIPS = [
   { id: "Wave", label: "WAVE" },
@@ -15,13 +15,32 @@ const CLIPS = [
 
 const Hero = ({ onOpenAI }) => {
   const [clip, setClip] = useState("Wave");
+  const [spot, setSpot] = useState({ x: 35, y: 35 });
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpot({
+      x: ((e.clientX - rect.left) / rect.width) * 100,
+      y: ((e.clientY - rect.top) / rect.height) * 100,
+    });
+  };
 
   return (
     <section
       id="top"
+      onMouseMove={handleMouseMove}
       className="relative pt-24 sm:pt-28 pb-10 px-5 sm:px-8 border-b border-white/[0.08] overflow-hidden"
     >
-      <div className="max-w-[1400px] mx-auto">
+      {/* Subtle Cursor-Reactive Ambient Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          background: `radial-gradient(620px circle at ${spot.x}% ${spot.y}%, rgba(255, 69, 0, 0.065), transparent 65%)`,
+        }}
+      />
+
+      <div className="relative z-10 max-w-[1400px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           {/* Left Massive Editorial Headline */}
           <div className="lg:col-span-7 pb-4">
@@ -29,9 +48,10 @@ const Hero = ({ onOpenAI }) => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.85 }}
-              className="font-mono text-xs uppercase tracking-[0.2em] text-accent mb-6"
+              className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-accent mb-6"
             >
-              AI ENGINEER (R&amp;D) @ FLAM — BENGALURU
+              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+              <span>AI ENGINEER (R&amp;D) @ FLAM — BENGALURU</span>
             </motion.div>
 
             <h1 className="font-display font-bold text-5xl sm:text-7xl xl:text-[5.5rem] leading-[0.94] tracking-[-0.04em] text-ink uppercase">
@@ -42,14 +62,37 @@ const Hero = ({ onOpenAI }) => {
               <RevealLine delay={1.1}>AI Systems.</RevealLine>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 1.2 }}
-              className="mt-8 text-base sm:text-lg text-muted max-w-xl leading-relaxed"
+            {/* Editorial Highlighted Bio Block */}
+            <motion.div
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 1.15, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-8 border-l-2 border-accent pl-4 sm:pl-5 max-w-xl"
             >
-              {PROFILE.bio}
-            </motion.p>
+              <p className="text-base sm:text-[17px] text-muted leading-relaxed">
+                Building{" "}
+                <span className="text-ink font-medium">3D/4D reconstruction</span>,{" "}
+                <span className="text-ink font-medium">Gaussian Splatting</span>, and{" "}
+                <span className="text-ink font-medium">neural rendering</span>{" "}
+                pipelines at{" "}
+                <span className="text-accent font-medium">Flam</span>—bridging
+                low-latency{" "}
+                <span className="font-mono text-sm text-ink/90">C++ / OpenGL ES</span>{" "}
+                vision with production AI systems.
+              </p>
+
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-surface border border-white/10 text-ink">
+                  B.Tech IT &apos;26 · 8.1 CGPA
+                </span>
+                <span className="px-2 py-0.5 bg-accent/10 border border-accent/30 text-accent">
+                  2 Granted Patents
+                </span>
+                <span className="px-2 py-0.5 bg-surface border border-white/10 text-muted">
+                  App-less AR / XR
+                </span>
+              </div>
+            </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -123,20 +166,34 @@ const Hero = ({ onOpenAI }) => {
           </div>
         </div>
 
-        {/* Bottom Architectural Stat Bar */}
+        {/* Bottom Architectural Stat Bar with Animated Counters */}
         <div className="mt-14 pt-6 border-t border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-6">
-          {PROFILE.stats.map((stat) => (
-            <div key={stat.label}>
+          {PROFILE.stats.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 1.2 + idx * 0.07 }}
+              className="group"
+            >
               <div className="font-mono text-[10px] uppercase tracking-widest text-muted">
                 {stat.label}
               </div>
-              <div className="mt-1 font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight">
-                {stat.value}
+              <div className="mt-1 font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight group-hover:text-accent transition-colors">
+                {stat.value === "2 Granted" ? (
+                  <>
+                    <CountUpText target={2} /> Granted
+                  </>
+                ) : stat.value === "16+" ? (
+                  <CountUpText target={16} suffix="+" />
+                ) : (
+                  stat.value
+                )}
               </div>
               <div className="mt-0.5 font-mono text-[11px] text-accent">
                 {stat.detail}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
