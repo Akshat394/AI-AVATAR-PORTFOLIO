@@ -9,55 +9,63 @@
 
 > **Live Portfolio:** [ai-avatar-portfolio-six.vercel.app](https://ai-avatar-portfolio-six.vercel.app/)
 
-A Swiss-Editorial developer portfolio featuring a **rigged 3D Wolf-Fox character** (`avatar.glb`) with real-time skeletal animations, an interactive **AI Twin** with male voice synthesis (TTS) and microphone speech recognition (STT), and a keyboard-first `⌘K` command palette.
+A Swiss-Editorial developer portfolio featuring a **rigged 3D Wolf-Fox character** (`avatar.glb`) with real-time skeletal animations, an interactive **AI Twin** with male voice synthesis (TTS) and microphone speech recognition (STT), a **4D Spatio-Temporal Lab** (`ℝ⁴ → ℝ³` Clifford Torus & Tesseract), and a keyboard-first `⌘K` command palette.
 
 ---
 
 ## ✨ Key Features
 
 - **Rigged 3D Wolf-Fox Avatar (`RiggedAvatar3D.jsx`):**
-  - Custom `SkinnedMesh` character rigged with motion-captured clips (`Idle`, `Idle Talking`, `Idle Look Around`, `Celebration`) + a periodic 10-second overhead `Wave` cycle.
-  - Uses `SkeletonUtils.clone()` so the Hero stage and AI Twin Drawer run independent 3D rigs simultaneously without scene reparenting conflicts.
-  - Smooth cursor-tracking yaw and `OrbitControls` interaction.
+  - Custom `SkinnedMesh` character running motion-captured clips (`Idle`, `Idle Talking`, `Idle Look Around`, `Celebration`) + a periodic 10-second overhead `Wave` cycle.
+  - Uses `SkeletonUtils.clone()` so the Hero stage and AI Twin Drawer run independent 3D rigs simultaneously.
+- **4D Spatio-Temporal Lab (`FourDLab.jsx`):**
+  - Real-time WebGL stereographic projection (`ℝ⁴ → ℝ³`) of a **4D Clifford Torus**, **Tesseract**, and **4D Splat Wave** with 1,600 additive Gaussian splats and interactive `Δt` scrubbing.
 - **Interactive AI Twin (`AIAvatarDrawer.jsx`):**
-  - Grounded conversational Q&A covering Flam R&D (3D/4D reconstruction, Gaussian Splatting, neural rendering), flagship projects, experience, and contact info.
-  - **Male Voice TTS (`speechSynthesis`)** synced to `Idle Talking` animations, plus **Microphone STT (`SpeechRecognition`)** for hands-free voice questions.
-- **Awwwards Swiss-Editorial UI:**
-  - `#0A0A0A` obsidian canvas, `#EAEAE6` warm off-white type, `#FF4500` International Orange accents, `Space Grotesk` + `Inter` + `JetBrains Mono`.
-  - Curtain `Preloader`, `ScrollProgressBar`, `Magnetic` CTAs, `ScrambleText` nav links, `NoiseOverlay`, scroll-scrubbed editorial statement band, index-style **Selected Work** accordion, and a `⌘K` **Command Palette**.
+  - Grounded conversational Q&A covering Flam R&D, two granted patents, JobPilot, and flagship systems.
+  - **Male Voice TTS (`speechSynthesis`)** synced to `Idle Talking` animations, plus **Microphone STT (`SpeechRecognition`)**.
+- **Developer Tools & Motion:**
+  - `CLI` Interactive Terminal (`TerminalModal.jsx`), `BRIEF` 30-Second Recruiter Snapshot (`RecruiterBriefModal.jsx`), `⌘K` Command Palette, Architecture Pipelines explorer, and subtle WebGL Gaussian splat visualizers (`MiniWebGLField.jsx`).
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-├── Portfolio/Akshat_Portfolio/     # Main React + Vite + Three.js frontend (Vercel root)
+├── Portfolio/Akshat_Portfolio/       # Production Vite + React + Three.js app (Vercel Root)
 │   ├── public/
-│   │   └── avatar.glb              # Rigged 3D Wolf-Fox GLB with skeletal animations
+│   │   └── avatar.glb                # Rigged 3D Wolf-Fox GLB with skeletal animations
 │   └── src/
+│       ├── assets/
+│       │   ├── github dp.jpg
+│       │   └── logo.png
 │       ├── components/
-│       │   ├── AIAvatarDrawer.jsx  # 3D Wolf Twin drawer with Voice TTS & Mic STT
-│       │   ├── RiggedAvatar3D.jsx  # AnimationMixer + SkeletonUtils 3D controller
-│       │   ├── Hero.jsx            # Editorial Hero + pose switcher
-│       │   ├── KineticMarquee.jsx  # Scroll-scrubbed statement + R&D focus ledger
+│       │   ├── AIAvatarDrawer.jsx    # 3D Wolf Twin drawer with Male TTS & Mic STT
+│       │   ├── RiggedAvatar3D.jsx    # AnimationMixer + SkeletonUtils 3D controller
+│       │   ├── FourDLab.jsx          # WebGL 4D Clifford Torus, Tesseract & Splat Wave
+│       │   ├── MiniWebGLField.jsx    # Additive Gaussian splat micro-visualizers
+│       │   ├── Hero.jsx              # Editorial Hero + pose switcher
+│       │   ├── KineticMarquee.jsx    # Interactive Architecture Pipelines explorer
 │       │   ├── KineticPrimitives.jsx # ScrollProgressBar, Magnetic, RevealLine, ScrambleText, NoiseOverlay
-│       │   ├── Works.jsx           # Index-style Selected Work accordion + filterable archive
-│       │   ├── Experience.jsx      # Sticky-column Career Ledger
-│       │   ├── About.jsx           # Profile, education, certifications & pillars
-│       │   ├── Tech.jsx            # 4-column Technical Stack
-│       │   ├── CommandPalette.jsx  # ⌘K / Ctrl+K quick navigation
-│       │   ├── Navbar.jsx          # Fixed header with live IST clock
-│       │   ├── Preloader.jsx       # Curtain reveal preloader
-│       │   ├── CustomCursor.jsx    # Magnetic trailing ring cursor
-│       │   ├── Contact.jsx         # Copy-to-clipboard + EmailJS form
+│       │   ├── Works.jsx             # Index-style Selected Work accordion + filterable archive
+│       │   ├── Experience.jsx        # Sticky-column Career Ledger
+│       │   ├── About.jsx             # Profile, Granted Patents, Certifications & Pillars
+│       │   ├── Tech.jsx              # 4-column Technical Stack
+│       │   ├── TerminalModal.jsx     # Interactive Developer CLI shell
+│       │   ├── RecruiterBriefModal.jsx # 30-Second Executive Snapshot
+│       │   ├── CommandPalette.jsx    # ⌘K / Ctrl+K quick navigation
+│       │   ├── Navbar.jsx            # Scroll-spy header with live IST clock
+│       │   ├── Preloader.jsx         # Curtain reveal preloader
+│       │   ├── CustomCursor.jsx      # Magnetic trailing ring cursor
+│       │   ├── Contact.jsx           # Copy-to-clipboard + EmailJS form
 │       │   └── Footer.jsx
 │       ├── data/
-│       │   └── portfolioData.js    # Unified portfolio content
+│       │   └── portfolioData.js      # Unified portfolio content & granted patents
 │       └── utils/
-│           └── aiAssistant.js      # Conversational AI Twin response engine
-├── app.py                          # Optional Flask + Gemini /chat backend
-├── portfolio_data.json             # Legacy Flask backend data
-└── requirements.txt
+│           └── aiAssistant.js        # Conversational AI Twin response engine
+├── .gitignore
+├── LICENSE
+├── SECURITY.md
+└── README.md
 ```
 
 ---
