@@ -2,6 +2,16 @@ import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import { ARCHIVE_PROJECTS, FEATURED_PROJECTS } from "../data/portfolioData";
+import MiniWebGLField from "./MiniWebGLField";
+
+const PROJECT_VARIANTS = {
+  flamedge: "lattice",
+  deepfake: "sphere",
+  "blt-cnn": "helix",
+  jobpilot: "orbital",
+  "smart-retail": "lattice",
+  crisp: "sphere",
+};
 
 const CATEGORIES = ["All", "AI / CV", "Full-Stack", "Systems & Mobile"];
 
@@ -99,6 +109,13 @@ const Works = () => {
                         </div>
 
                         <div className="lg:col-span-3 flex flex-col justify-between gap-4">
+                          <div className="border border-white/[0.08] bg-[#08080A] p-2">
+                            <MiniWebGLField
+                              variant={PROJECT_VARIANTS[project.id] || "orbital"}
+                              heightClass="h-28"
+                            />
+                          </div>
+
                           <div>
                             <div className="font-mono text-[11px] uppercase tracking-widest text-muted mb-2">
                               Stack

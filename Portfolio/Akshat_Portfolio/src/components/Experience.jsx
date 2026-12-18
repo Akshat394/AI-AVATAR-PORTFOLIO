@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { EXPERIENCES } from "../data/portfolioData";
+import MiniWebGLField from "./MiniWebGLField";
 
 const Experience = () => {
   return (
@@ -18,6 +19,15 @@ const Experience = () => {
             <p className="mt-4 text-sm text-muted leading-relaxed max-w-sm">
               From app-less AR &amp; 3D/4D neural rendering at Flam to RLHF code evaluation and IEEE research leadership.
             </p>
+
+            {/* Minimal Sticky Spatial Orbital Field */}
+            <div className="mt-8 hidden lg:block border border-white/[0.08] bg-[#08080A] p-3 max-w-xs">
+              <MiniWebGLField variant="orbital" heightClass="h-44" />
+              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between font-mono text-[10px] text-muted">
+                <span>R&amp;D TELEMETRY</span>
+                <span className="text-accent">LIVE 3D</span>
+              </div>
+            </div>
           </div>
         </div>
 

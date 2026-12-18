@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import emailjs from "@emailjs/browser";
 import { FiArrowUpRight, FiCheck, FiCopy } from "react-icons/fi";
 import { PROFILE } from "../data/portfolioData";
+import MiniWebGLField from "./MiniWebGLField";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -93,6 +94,10 @@ const Contact = () => {
               <br />
               <span className="text-accent">real.</span>
             </h2>
+
+            <div className="mt-6 max-w-[240px] opacity-85">
+              <MiniWebGLField variant="sphere" heightClass="h-36" />
+            </div>
           </div>
 
           <div className="mt-10 space-y-4 border-t border-white/[0.1] pt-6">
