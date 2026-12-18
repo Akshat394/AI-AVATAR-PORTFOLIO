@@ -1,13 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
 import { FiPause, FiPlay } from "react-icons/fi";
 
 const MODES = [
-  { id: "hybrid", label: "HYBRID 4D" },
-  { id: "splat", label: "4D SPLAT FIELD" },
-  { id: "tesseract", label: "TESSERACT XW/YW" },
+  { id: "clifford", label: "CLIFFORD 4D" },
+  { id: "tesseract", label: "TESSERACT" },
+  { id: "waveform", label: "4D SPLAT WAVE" },
 ];
 
-// Generate 16 vertices of a 4D hypercube (tesseract) in [-1, 1]^4
+// 16 vertices of a 4D hypercube [-1, 1]^4
 const TESSERACT_VERTICES = Array.from({ length: 16 }, (_, i) => [
   i & 1 ? 1 : -1,
   i & 2 ? 1 : -1,
@@ -15,7 +18,7 @@ const TESSERACT_VERTICES = Array.from({ length: 16 }, (_, i) => [
   i & 8 ? 1 : -1,
 ]);
 
-// Connect vertices that differ in exactly 1 bit (32 edges)
+// 32 edges connecting vertices differing by 1 bit
 const TESSERACT_EDGES = [];
 for (let i = 0; i < 16; i++) {
   for (let bit = 0; bit < 4; bit++) {
@@ -24,211 +27,302 @@ for (let i = 0; i < 16; i++) {
   }
 }
 
-// Generate 260 4D Gaussian splat centroids (x, y, z, w)
-const SPLAT_POINTS = Array.from({ length: 260 }, (_, i) => {
-  const u = (i / 260) * Math.PI * 2;
-  const v = ((i * 7) % 260) / 260 * Math.PI;
-  const r = 0.85 + 0.32 * Math.sin(u * 3);
+// 1,600 points sampled on a 4D Clifford Torus on S^3 subset of R^4
+const SPLAT_COUNT = 1600;
+const CLIFFORD_DATA = Array.from({ length: SPLAT_COUNT }, (_, i) => {
+  const cols = 40;
+  const rows = 40;
+  const iu = i % cols;
+  const iv = Math.floor(i / cols);
+  const u = (iu / cols) * Math.PI * 2;
+  const v = (iv / rows) * Math.PI * 2;
   return {
-    x: r * Math.sin(v) * Math.cos(u),
-    y: r * Math.cos(v),
-    z: r * Math.sin(v) * Math.sin(u),
-    w: Math.cos(u * 2 + v),
-    phase: i * 0.13,
-    isAccent: i % 9 === 0,
+    u,
+    v,
+    x: Math.cos(u) * 0.72,
+    y: Math.sin(u) * 0.72,
+    z: Math.cos(v) * 0.72,
+    w: Math.sin(v) * 0.72,
   };
 });
 
 /**
- * Rotate a 4D point [x, y, z, w] in XW, YW, and XZ planes,
- * then stereographically project 4D -> 3D -> 2D.
+ * Soft radial Gaussian splat sprite texture for additive-blended WebGL points.
  */
-function project4DTo2D(x, y, z, w, aXW, aYW, aXZ, width, height, scale) {
-  // XW rotation (4th dimension)
+function createGaussianSprite() {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.28, "rgba(255,255,255,0.75)");
+  grad.addColorStop(0.65, "rgba(255,255,255,0.18)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Rotate 4D point (x,y,z,w) in XW and YW planes, then stereographically project 4D -> 3D.
+ */
+function project4DTo3D(x, y, z, w, aXW, aYW, dist4 = 2.2) {
   const cosXW = Math.cos(aXW);
   const sinXW = Math.sin(aXW);
   const x1 = x * cosXW - w * sinXW;
   const w1 = x * sinXW + w * cosXW;
 
-  // YW rotation (4th dimension)
   const cosYW = Math.cos(aYW);
   const sinYW = Math.sin(aYW);
   const y2 = y * cosYW - w1 * sinYW;
   const w2 = y * sinYW + w1 * cosYW;
 
-  // XZ 3D yaw
-  const cosXZ = Math.cos(aXZ);
-  const sinXZ = Math.sin(aXZ);
-  const x3 = x1 * cosXZ - z * sinXZ;
-  const z3 = x1 * sinXZ + z * cosXZ;
-
-  // 4D -> 3D perspective projection
-  const dist4 = 2.6;
-  const factor4 = 1 / (dist4 - w2);
-  const px3 = x3 * factor4;
-  const py3 = y2 * factor4;
-  const pz3 = z3 * factor4;
-
-  // 3D -> 2D perspective projection
-  const dist3 = 3.2;
-  const factor3 = 1 / (dist3 - pz3);
-  const sx = width * 0.5 + px3 * factor3 * scale;
-  const sy = height * 0.5 + py3 * factor3 * scale;
-
-  return { sx, sy, wDepth: w2, zDepth: pz3, scale: factor4 * factor3 };
+  const factor = 1.45 / Math.max(0.45, dist4 - w2);
+  return {
+    px: x1 * factor,
+    py: y2 * factor,
+    pz: z * factor,
+    wDepth: w2,
+  };
 }
 
-const FourDLab = () => {
-  const canvasRef = useRef(null);
-  const [mode, setMode] = useState("hybrid");
-  const [playing, setPlaying] = useState(true);
-  const [timeT, setTimeT] = useState(0.25);
+const FourDScene = ({ mode, playing, timeRef, onTimeTick }) => {
+  const groupRef = useRef();
+  const pointsRef = useRef();
+  const linesRef = useRef();
+  const nodeMeshesRef = useRef([]);
+  const mouseRef = useRef({ x: 0, y: 0 });
 
-  const stateRef = useRef({
-    mode: "hybrid",
-    playing: true,
-    t: 0.25,
-    mx: 0,
-    my: 0,
-    tx: 0,
-    ty: 0,
+  const splatTex = useMemo(() => createGaussianSprite(), []);
+
+  // Pre-allocated typed arrays for 60fps zero-GC updates
+  const { splatPositions, splatColors, edgePositions, edgeColors } = useMemo(
+    () => ({
+      splatPositions: new Float32Array(SPLAT_COUNT * 3),
+      splatColors: new Float32Array(SPLAT_COUNT * 3),
+      edgePositions: new Float32Array(TESSERACT_EDGES.length * 6),
+      edgeColors: new Float32Array(TESSERACT_EDGES.length * 6),
+    }),
+    []
+  );
+
+  const cOrange = useMemo(() => new THREE.Color("#FF4500"), []);
+  const cCyan = useMemo(() => new THREE.Color("#38BDF8"), []);
+  const cWhite = useMemo(() => new THREE.Color("#EAEAE6"), []);
+  const tempColor = useMemo(() => new THREE.Color(), []);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    if (playing) {
+      timeRef.current = (timeRef.current + dt * 0.12) % 1;
+      onTimeTick(timeRef.current);
+    }
+
+    const t = timeRef.current;
+    const aXW = t * Math.PI * 2 + mouseRef.current.x * 0.55;
+    const aYW = t * Math.PI * 2 * 0.75 + mouseRef.current.y * 0.55;
+
+    if (groupRef.current) {
+      groupRef.current.rotation.y += dt * 0.18;
+    }
+
+    // 1. Update 1,600 4D Gaussian Splats (Clifford Torus or 4D Waveform)
+    if (pointsRef.current && (mode === "clifford" || mode === "waveform")) {
+      const posAttr = pointsRef.current.geometry.attributes.position;
+      const colAttr = pointsRef.current.geometry.attributes.color;
+
+      for (let i = 0; i < SPLAT_COUNT; i++) {
+        const d = CLIFFORD_DATA[i];
+        let x = d.x;
+        let y = d.y;
+        let z = d.z;
+        let w = d.w;
+
+        if (mode === "waveform") {
+          const grid = 40;
+          const gx = ((i % grid) / (grid - 1) - 0.5) * 2.2;
+          const gz = (Math.floor(i / grid) / (grid - 1) - 0.5) * 2.2;
+          const r = Math.hypot(gx, gz);
+          const wave = Math.sin(r * 4.5 - t * Math.PI * 4) * 0.42;
+          x = gx;
+          y = wave;
+          z = gz;
+          w = Math.cos(r * 4.5 - t * Math.PI * 4) * 0.65;
+        }
+
+        const p = project4DTo3D(x, y, z, w, aXW, aYW, mode === "waveform" ? 2.5 : 2.15);
+        posAttr.array[i * 3] = p.px;
+        posAttr.array[i * 3 + 1] = p.py;
+        posAttr.array[i * 3 + 2] = p.pz;
+
+        // Color-grade by 4th-dimension W-depth: Cyan (-W) -> White (0) -> Orange (+W)
+        const normW = THREE.MathUtils.clamp((p.wDepth + 0.9) / 1.8, 0, 1);
+        if (normW < 0.5) {
+          tempColor.lerpColors(cCyan, cWhite, normW * 2);
+        } else {
+          tempColor.lerpColors(cWhite, cOrange, (normW - 0.5) * 2);
+        }
+        colAttr.array[i * 3] = tempColor.r;
+        colAttr.array[i * 3 + 1] = tempColor.g;
+        colAttr.array[i * 3 + 2] = tempColor.b;
+      }
+
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+    }
+
+    // 2. Update 4D Tesseract Wireframe & Vertex Nodes
+    if (linesRef.current && (mode === "clifford" || mode === "tesseract")) {
+      const tScale = mode === "tesseract" ? 0.92 : 0.72;
+      const projVerts = TESSERACT_VERTICES.map(([vx, vy, vz, vw]) =>
+        project4DTo3D(vx * tScale, vy * tScale, vz * tScale, vw * tScale, aXW, aYW, 2.35)
+      );
+
+      const linePos = linesRef.current.geometry.attributes.position;
+      const lineCol = linesRef.current.geometry.attributes.color;
+
+      for (let e = 0; e < TESSERACT_EDGES.length; e++) {
+        const [i, j] = TESSERACT_EDGES[e];
+        const a = projVerts[i];
+        const b = projVerts[j];
+
+        linePos.array[e * 6] = a.px;
+        linePos.array[e * 6 + 1] = a.py;
+        linePos.array[e * 6 + 2] = a.pz;
+        linePos.array[e * 6 + 3] = b.px;
+        linePos.array[e * 6 + 4] = b.py;
+        linePos.array[e * 6 + 5] = b.pz;
+
+        const avgW = THREE.MathUtils.clamp(((a.wDepth + b.wDepth) * 0.5 + 0.8) / 1.6, 0, 1);
+        tempColor.lerpColors(cWhite, cOrange, avgW);
+        const dim = mode === "clifford" ? 0.45 : 1.0;
+
+        lineCol.array[e * 6] = tempColor.r * dim;
+        lineCol.array[e * 6 + 1] = tempColor.g * dim;
+        lineCol.array[e * 6 + 2] = tempColor.b * dim;
+        lineCol.array[e * 6 + 3] = tempColor.r * dim;
+        lineCol.array[e * 6 + 4] = tempColor.g * dim;
+        lineCol.array[e * 6 + 5] = tempColor.b * dim;
+      }
+
+      linePos.needsUpdate = true;
+      lineCol.needsUpdate = true;
+
+      // Update vertex spheres
+      for (let v = 0; v < 16; v++) {
+        const mesh = nodeMeshesRef.current[v];
+        if (!mesh) continue;
+        const pv = projVerts[v];
+        mesh.position.set(pv.px, pv.py, pv.pz);
+        const s = pv.wDepth > 0 ? 1.2 : 0.75;
+        mesh.scale.setScalar(s);
+      }
+    }
   });
 
-  useEffect(() => {
-    stateRef.current.mode = mode;
-  }, [mode]);
+  return (
+    <group ref={groupRef}>
+      {/* 1,600 Additive Gaussian Splats */}
+      <points ref={pointsRef} visible={mode === "clifford" || mode === "waveform"}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={SPLAT_COUNT}
+            array={splatPositions}
+            itemSize={3}
+          />
+          <bufferAttribute
+            attach="attributes-color"
+            count={SPLAT_COUNT}
+            array={splatColors}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={mode === "waveform" ? 0.085 : 0.075}
+          map={splatTex}
+          vertexColors
+          transparent
+          opacity={0.92}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          sizeAttenuation
+        />
+      </points>
 
-  useEffect(() => {
-    stateRef.current.playing = playing;
-  }, [playing]);
+      {/* 4D Tesseract Wireframe */}
+      <lineSegments ref={linesRef} visible={mode === "clifford" || mode === "tesseract"}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={TESSERACT_EDGES.length * 2}
+            array={edgePositions}
+            itemSize={3}
+          />
+          <bufferAttribute
+            attach="attributes-color"
+            count={TESSERACT_EDGES.length * 2}
+            array={edgeColors}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <lineBasicMaterial vertexColors transparent opacity={mode === "tesseract" ? 0.95 : 0.4} />
+      </lineSegments>
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    let animId;
-    let last = performance.now();
+      {/* 16 Tesseract Vertex Nodes (Pure Tesseract Mode) */}
+      {mode === "tesseract" &&
+        TESSERACT_VERTICES.map((_, idx) => (
+          <mesh
+            key={idx}
+            ref={(el) => {
+              nodeMeshesRef.current[idx] = el;
+            }}
+          >
+            <sphereGeometry args={[0.032, 10, 10]} />
+            <meshBasicMaterial color={idx >= 8 ? "#FF4500" : "#EAEAE6"} />
+          </mesh>
+        ))}
+    </group>
+  );
+};
 
-    const resize = () => {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
+const FourDLab = () => {
+  const [mode, setMode] = useState("clifford");
+  const [playing, setPlaying] = useState(true);
+  const [timeT, setTimeT] = useState(0.25);
+  const timeRef = useRef(0.25);
+  const lastUiSync = useRef(0);
 
-    const render = (now) => {
-      const dt = Math.min((now - last) * 0.001, 0.05);
-      last = now;
-
-      const s = stateRef.current;
-      if (s.playing) {
-        s.t = (s.t + dt * 0.14) % 1;
-        setTimeT(s.t);
-      }
-
-      s.mx += (s.tx - s.mx) * 0.08;
-      s.my += (s.ty - s.my) * 0.08;
-
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const angleXW = s.t * Math.PI * 2 + s.mx * 0.9;
-      const angleYW = s.t * Math.PI * 1.5 + s.my * 0.9;
-      const angleXZ = s.t * Math.PI + s.mx * 0.5;
-      const scale = Math.min(w, h) * 1.45;
-
-      // 1. Render 4D Gaussian Splat Deformation Field
-      if (s.mode === "hybrid" || s.mode === "splat") {
-        const projectedSplats = SPLAT_POINTS.map((pt) => {
-          const wave = Math.sin(s.t * Math.PI * 2 + pt.phase) * 0.22;
-          const p = project4DTo2D(
-            pt.x * (1 + wave * 0.35),
-            pt.y * (1 - wave * 0.25),
-            pt.z,
-            pt.w + wave,
-            angleXW,
-            angleYW,
-            angleXZ,
-            w,
-            h,
-            scale
-          );
-          return { ...p, isAccent: pt.isAccent };
-        });
-
-        projectedSplats.sort((a, b) => a.zDepth - b.zDepth);
-
-        for (const sp of projectedSplats) {
-          const radius = Math.max(1.5, sp.scale * 16);
-          const alpha = Math.max(0.12, Math.min(0.75, (sp.wDepth + 1.4) * 0.28));
-          const rgb = sp.isAccent ? "255, 69, 0" : "234, 234, 230";
-
-          const grad = ctx.createRadialGradient(sp.sx, sp.sy, 0, sp.sx, sp.sy, radius * 2.2);
-          grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
-          grad.addColorStop(1, `rgba(${rgb}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(sp.sx, sp.sy, radius * 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 2. Render 4D Tesseract Wireframe Projection
-      if (s.mode === "hybrid" || s.mode === "tesseract") {
-        const projectedVerts = TESSERACT_VERTICES.map(([vx, vy, vz, vw]) =>
-          project4DTo2D(vx * 0.72, vy * 0.72, vz * 0.72, vw * 0.72, angleXW, angleYW, angleXZ, w, h, scale)
-        );
-
-        for (const [i, j] of TESSERACT_EDGES) {
-          const a = projectedVerts[i];
-          const b = projectedVerts[j];
-          const avgW = (a.wDepth + b.wDepth) * 0.5;
-          const isOuter = avgW > 0;
-          ctx.strokeStyle = isOuter
-            ? "rgba(255, 69, 0, 0.72)"
-            : "rgba(234, 234, 230, 0.28)";
-          ctx.lineWidth = isOuter ? 1.4 : 0.9;
-          ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.lineTo(b.sx, b.sy);
-          ctx.stroke();
-        }
-
-        for (const v of projectedVerts) {
-          ctx.fillStyle = v.wDepth > 0 ? "#FF4500" : "#EAEAE6";
-          ctx.beginPath();
-          ctx.arc(v.sx, v.sy, v.wDepth > 0 ? 3 : 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
+  const handleTimeTick = (t) => {
+    const now = performance.now();
+    if (now - lastUiSync.current > 45) {
+      lastUiSync.current = now;
+      setTimeT(t);
+    }
+  };
 
   const handleSliderChange = (e) => {
     const val = parseFloat(e.target.value);
     setPlaying(false);
+    timeRef.current = val;
     setTimeT(val);
-    stateRef.current.t = val;
   };
 
-  const handlePointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    stateRef.current.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    stateRef.current.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-  };
+  const angleXW = Math.round(timeT * 360);
+  const angleYW = Math.round(timeT * 270);
 
   return (
     <section id="lab-4d" className="py-20 px-5 sm:px-8 border-b border-white/[0.08] bg-obsidian">
@@ -243,7 +337,7 @@ const FourDLab = () => {
               4D Field &amp; Projection
             </h2>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              Real-time stereographic projection of a rotating 4D Tesseract (<code className="text-ink font-mono">x, y, z, w</code>) coupled with a spatio-temporal Gaussian splat deformation field—scrub <code className="text-accent font-mono">Δt</code> or move your cursor to rotate through the 4th dimension.
+              Interactive WebGL stereographic projection (<code className="text-ink font-mono">ℝ⁴ → ℝ³</code>) of a <span className="text-ink font-medium">4D Clifford Torus</span> and <span className="text-ink font-medium">Tesseract</span> rendered with 1,600 additive Gaussian splats color-graded along the 4th dimension (<code className="text-accent font-mono">w</code>). Drag to orbit or scrub <code className="text-accent font-mono">Δt</code>.
             </p>
           </div>
 
@@ -271,8 +365,10 @@ const FourDLab = () => {
           {/* Time (t / w) Scrubber */}
           <div className="p-4 bg-surface border border-white/10 space-y-3">
             <div className="flex items-center justify-between font-mono text-xs">
-              <span className="text-muted">TIME / W-AXIS (Δt)</span>
-              <span className="text-accent tabular-nums">{timeT.toFixed(3)}</span>
+              <span className="text-muted">W-ROTATION (Δt)</span>
+              <span className="text-accent tabular-nums">
+                θ_XW {angleXW}° · θ_YW {angleYW}°
+              </span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -298,23 +394,24 @@ const FourDLab = () => {
           </div>
         </div>
 
-        {/* Right Interactive 4D Canvas */}
+        {/* Right Interactive WebGL 4D Viewport */}
         <div className="lg:col-span-7">
-          <div
-            onPointerMove={handlePointerMove}
-            onPointerLeave={() => {
-              stateRef.current.tx = 0;
-              stateRef.current.ty = 0;
-            }}
-            className="relative w-full h-[340px] sm:h-[400px] bg-surface/60 border border-white/[0.1] overflow-hidden cursor-crosshair"
-          >
-            <canvas ref={canvasRef} className="w-full h-full block" />
+          <div className="relative w-full h-[380px] sm:h-[440px] bg-[#08080A] border border-white/[0.1] overflow-hidden cursor-grab active:cursor-grabbing">
+            <Canvas dpr={[1, 2]} camera={{ position: [0, 1.1, 3.3], fov: 42 }} gl={{ antialias: true, alpha: true }}>
+              <FourDScene
+                mode={mode}
+                playing={playing}
+                timeRef={timeRef}
+                onTimeTick={handleTimeTick}
+              />
+              <OrbitControls enableZoom={false} enablePan={false} />
+            </Canvas>
 
-            <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/70 border border-white/10 font-mono text-[10px] text-ink pointer-events-none">
-              4D → 3D → 2D · XW / YW ROTATION
+            <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/75 border border-white/10 font-mono text-[10px] text-ink pointer-events-none">
+              WEBGL 4D MANIFOLD · DRAG TO ORBIT
             </div>
-            <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-black/70 border border-white/10 font-mono text-[10px] text-accent pointer-events-none">
-              260 SPLATS · 16 VERTICES · 60 FPS
+            <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-black/75 border border-white/10 font-mono text-[10px] text-accent pointer-events-none">
+              1,600 GAUSSIAN SPLATS · ℝ⁴ → ℝ³
             </div>
           </div>
         </div>
